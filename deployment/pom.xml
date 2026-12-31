@@ -9,9 +9,6 @@
   <artifactId>quarkus-skip-the-rest-deployment</artifactId>
   <name>Skip The Rest for Quarkus - Deployment</name>
   <description>The part of the Skip The Rest extension for Quarkus that works while an application is built.</description>
-  <properties>
-    <quarkus.test.artifact>quarkus-junit5-internal</quarkus.test.artifact>
-  </properties>
   <dependencies>
     <dependency>
       <groupId>io.quarkus</groupId>
@@ -27,7 +24,7 @@
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>
-      <artifactId>${quarkus.test.artifact}</artifactId>
+      <artifactId>quarkus-junit-internal</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
