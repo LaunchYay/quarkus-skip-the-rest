@@ -16,7 +16,6 @@ import dev.langchain4j.model.chat.request.ChatRequest;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import io.quarkiverse.langchain4j.RegisterAiService;
 import io.quarkus.test.QuarkusUnitTest;
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
 import java.net.InetSocketAddress;
@@ -24,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -36,7 +36,7 @@ class ToolsInAnAiServiceTest {
 
     @RegisterExtension
     static final QuarkusUnitTest APP = new QuarkusUnitTest()
-            .withApplicationRoot(jar -> jar.addClasses(Helper.class, StandIn.class))
+            .withApplicationRoot(jar -> jar.addClasses(Helper.class, StandIn.class, StandInSupplier.class))
             .overrideRuntimeConfigKey("quarkus.skip-the-rest.url", "http://localhost:" + API.getAddress().getPort() + "/api/");
 
     static HttpServer api() {
@@ -56,13 +56,12 @@ class ToolsInAnAiServiceTest {
         }
     }
 
-    @RegisterAiService(tools = SkipTheRest.class)
-    interface Helper {
+    @RegisterAiService(tools = SkipTheRest.class, chatLanguageModelSupplier = StandInSupplier.class)
+    public interface Helper {
         String answer(@dev.langchain4j.service.UserMessage String question);
     }
 
     /** The question is 'name of a tool|its arguments'; the answer is what the tool gave, and the names of all tools. */
-    @ApplicationScoped
     static class StandIn implements ChatModel {
         @Override
         public ChatResponse doChat(ChatRequest request) {
@@ -77,6 +76,13 @@ class ToolsInAnAiServiceTest {
                 answer = AiMessage.from(ToolExecutionRequest.builder().id("1").name(q[0]).arguments(q[1]).build());
             }
             return ChatResponse.builder().aiMessage(answer).build();
+        }
+    }
+
+    public static class StandInSupplier implements Supplier<ChatModel> {
+        @Override
+        public ChatModel get() {
+            return new StandIn();
         }
     }
 
