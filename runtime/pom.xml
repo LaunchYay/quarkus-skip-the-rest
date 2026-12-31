@@ -9,6 +9,7 @@
   <artifactId>quarkus-skip-the-rest</artifactId>
   <name>Skip The Rest for Quarkus - Runtime</name>
   <description>Tools for a Quarkus LangChain4j AI service: which online software fits a team and what it costs for exactly so many people, with the maker's own page and the day the price was seen. No key.</description>
+  <url>https://skiptherest.com/api</url>
   <dependencies>
     <dependency>
       <groupId>io.quarkus</groupId>
