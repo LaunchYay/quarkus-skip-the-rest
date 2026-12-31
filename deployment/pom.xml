@@ -9,6 +9,7 @@
   <artifactId>quarkus-skip-the-rest-deployment</artifactId>
   <name>Skip The Rest for Quarkus - Deployment</name>
   <description>The part of the Skip The Rest extension for Quarkus that works while an application is built.</description>
+  <url>https://skiptherest.com/api</url>
   <dependencies>
     <dependency>
       <groupId>io.quarkus</groupId>
