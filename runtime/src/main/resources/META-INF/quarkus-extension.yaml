@@ -1,0 +1,16 @@
+name: "Skip The Rest"
+description: "Tools for an AI service: which online software fits a team and what it costs for exactly so many people, with the maker's own page and the day the price was seen"
+metadata:
+  short-name: "skip-the-rest"
+  keywords:
+    - "langchain4j"
+    - "tools"
+    - "software"
+    - "pricing"
+    - "saas"
+  guide: "https://skiptherest.com/api"
+  categories:
+    - "ai"
+  status: "stable"
+  config:
+    - "quarkus.skip-the-rest."
