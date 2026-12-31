@@ -22,7 +22,6 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -31,7 +30,6 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 /** An AI service with the tools and a stand-in model that always calls the one it is told to. */
 class ToolsInAnAiServiceTest {
 
-    static final List<String> ASKED = new CopyOnWriteArrayList<>();
     static final HttpServer API = api();
 
     @RegisterExtension
@@ -43,8 +41,7 @@ class ToolsInAnAiServiceTest {
         try {
             HttpServer s = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
             s.createContext("/api/", x -> {
-                ASKED.add(x.getRequestURI().toString());
-                byte[] b = "{\"says\":\"$69 a month\"}".getBytes(StandardCharsets.UTF_8);
+                byte[] b = ("{\"asked\":\"" + x.getRequestURI() + "\"}").getBytes(StandardCharsets.UTF_8);
                 x.sendResponseHeaders(200, b.length);
                 x.getResponseBody().write(b);
                 x.close();
@@ -95,22 +92,22 @@ class ToolsInAnAiServiceTest {
     @Test
     @ActivateRequestContext
     void eachToolAsksTheApi() {
-        checkAnswer(helper.answer("software_cost|{\"tool\":\"Acuity Scheduling\",\"people\":20}"));
-        checkAnswer(helper.answer("find_software|{\"words\":\"booking for a salon\"}"));
-        checkAnswer(helper.answer("compare_software|{\"tools\":[\"Calendly\",\"Booksy\"],\"people\":5}"));
-        assertTrue(ASKED.contains("/api/cost?tool=Acuity+Scheduling&people=20"), ASKED.toString());
-        assertTrue(ASKED.contains("/api/find?words=booking+for+a+salon"), ASKED.toString());
-        assertTrue(ASKED.contains("/api/compare?tools=Calendly%2CBooksy&people=5"), ASKED.toString());
+        checkAnswer("/api/cost?tool=Acuity+Scheduling&people=20",
+                helper.answer("software_cost|{\"tool\":\"Acuity Scheduling\",\"people\":20}"));
+        checkAnswer("/api/find?words=booking+for+a+salon",
+                helper.answer("find_software|{\"words\":\"booking for a salon\"}"));
+        checkAnswer("/api/compare?tools=Calendly%2CBooksy&people=5",
+                helper.answer("compare_software|{\"tools\":[\"Calendly\",\"Booksy\"],\"people\":5}"));
     }
 
     /** Quarkus hands the JSON of the API to the model as a quoted text. */
-    private static void checkAnswer(String answer) {
-        assertTrue(answer.contains("$69 a month"), answer);
+    private static void checkAnswer(String asked, String answer) {
+        assertTrue(answer.contains(asked), answer);
         assertTrue(answer.endsWith("[compare_software, find_software, software_cost]"), answer);
     }
 
     @Test
     void canBeInjectedToo() {
-        assertEquals("{\"says\":\"$69 a month\"}", direct.cost("Booksy", 3));
+        assertEquals("{\"asked\":\"/api/cost?tool=Booksy&people=3\"}", direct.cost("Booksy", 3));
     }
 }
