@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.skiptherest</groupId>
+    <artifactId>quarkus-skip-the-rest-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>quarkus-skip-the-rest-deployment</artifactId>
+  <name>Skip The Rest for Quarkus - Deployment</name>
+  <description>The part of the Skip The Rest extension for Quarkus that works while an application is built.</description>
+  <properties>
+    <quarkus.test.artifact>quarkus-junit5-internal</quarkus.test.artifact>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-arc-deployment</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkiverse.langchain4j</groupId>
+      <artifactId>quarkus-langchain4j-core-deployment</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.skiptherest</groupId>
+      <artifactId>quarkus-skip-the-rest</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>${quarkus.test.artifact}</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>
