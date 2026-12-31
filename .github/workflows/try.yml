@@ -1,10 +1,27 @@
 name: try
 on: [push, workflow_dispatch]
 jobs:
-  build:
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17', cache: maven}
+      - run: mvn -B -ntp install -Prelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jars
+          path: |
+            pom.xml
+            */pom.xml
+            */target/*.jar
+
+  app:
+    name: app on Quarkus ${{ matrix.quarkus }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - {quarkus: 3.33.2, langchain4j: 1.13.6, java: 17}
@@ -14,12 +31,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '${{ matrix.java }}', cache: maven}
-      - run: mvn -B -ntp install -Prelease -Dquarkus.version=${{ matrix.quarkus }} -Dquarkus-langchain4j.version=${{ matrix.langchain4j }}
-      - if: matrix.quarkus == '3.33.2'
-        uses: actions/upload-artifact@v4
-        with:
-          name: jars
-          path: |
-            pom.xml
-            */pom.xml
-            */target/*.jar
+      - run: mvn -B -ntp -q install -DskipTests
+      - run: mvn -B -ntp -f app/pom.xml verify -Dquarkus.version=${{ matrix.quarkus }} -Dquarkus-langchain4j.version=${{ matrix.langchain4j }}
+      - run: timeout 25 java -jar app/target/quarkus-app/quarkus-run.jar | tee out.txt || true; grep skip-the-rest out.txt
